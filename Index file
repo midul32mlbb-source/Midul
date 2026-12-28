@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BornPlay | Born to Play</title>
+<meta name="description" content="BornPlay is an independent web gaming portal. Play free browser games instantly. Born to Play.">
+<meta name="theme-color" content="#120f24">
+<style>
+:root{--bg:#120f24;--card:#1d1938;--line:#332c5c;--text:#f3f1ff;--muted:#aaa4cc;--cyan:#2ee6d6;--pink:#ff3d9a;--yellow:#ffd23f;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 16px}
+header{border-bottom:2px solid var(--line);padding:16px 0 12px}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.logo{text-decoration:none;color:var(--text);font-size:2rem;font-weight:900;font-style:italic;letter-spacing:-1px;line-height:1;margin:0 16px 12px 0}
+.logo span{color:var(--cyan);text-shadow:2px 2px 0 var(--pink)}
+.logo small{display:block;font-size:.75rem;font-weight:600;font-style:normal;letter-spacing:0;color:var(--muted);margin-top:4px}
+#search{flex:1 1 220px;max-width:420px;background:var(--card);border:2px solid var(--line);border-radius:999px;padding:10px 18px;margin-bottom:12px}
+#search:focus{border-color:var(--cyan);outline:none}
+.filters{display:flex;overflow-x:auto;padding:4px 0}
+.filters button{flex:none;background:var(--card);border:2px solid var(--line);border-radius:10px;padding:7px 18px;margin-right:8px;font-weight:700}
+.filters button[aria-pressed="true"]{background:var(--pink);border-color:var(--pink);color:#120f24}
+main{min-height:60vh;padding-top:20px;padding-bottom:40px}
+h1{font-size:1.35rem;margin-bottom:14px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));grid-gap:14px}
+.card{display:flex;flex-direction:column;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;overflow:hidden}
+.card img{display:block;width:100%;height:auto;background:var(--line)}
+.info{display:flex;flex:1;flex-direction:column;align-items:flex-start;padding:10px;width:100%}
+.title{font-weight:800;line-height:1.25}
+.tag{font-size:.75rem;font-weight:700;color:var(--cyan);margin:4px 0 10px}
+.play{margin-top:auto;width:100%;text-align:center;background:var(--cyan);color:#120f24;border-radius:8px;padding:7px;font-weight:800}
+@media(hover:hover){.card:hover{border-color:var(--cyan)}.card:hover .play{background:var(--yellow)}}
+#empty{color:var(--muted);padding:32px 0;text-align:center}
+[hidden]{display:none!important}
+footer{border-top:2px solid var(--line);padding:28px 0;color:var(--muted)}
+footer h2{color:var(--text);font-size:1.1rem;margin-bottom:8px}
+footer p{max-width:65ch;margin-bottom:14px}
+#modal{position:fixed;top:0;right:0;bottom:0;left:0;z-index:10;background:rgba(6,4,16,.92);display:flex;align-items:center;justify-content:center}
+#player{display:flex;flex-direction:column;width:100%;height:100%;background:var(--card)}
+.bar{display:flex;align-items:center;padding:8px 10px;padding-top:calc(8px + env(safe-area-inset-top,0px))}
+.bar h2{flex:1;min-width:0;font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar button{flex:none;border:0;border-radius:8px;padding:7px 12px;margin-left:8px;font-weight:800;color:#120f24;background:var(--cyan)}
+.bar #closeBtn{background:var(--pink)}
+#frameBox{flex:1;min-height:0;background:#000}
+#frameBox iframe{display:block;width:100%;height:100%;border:0}
+#desc{padding:8px 12px;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px));font-size:.85rem;color:var(--muted)}
+@media(min-width:800px){#player{width:90%;max-width:1100px;height:88%;border:2px solid var(--cyan);border-radius:16px;overflow:hidden}}
+#player.max{width:100%;max-width:none;height:100%;border:0;border-radius:0}
+#player.max #desc{display:none}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="top">
+      <a class="logo" href="./">Born<span>Play</span><small>Born to Play</small></a>
+      <input id="search" type="search" placeholder="Search games" aria-label="Search games by name" autocomplete="off">
+    </div>
+    <nav class="filters" id="filters" aria-label="Game categories"></nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1 id="heading">All games</h1>
+  <div id="grid"></div>
+  <p id="empty" hidden>No games found. Try another name or choose All.</p>
+</main>
+
+<footer>
+  <div class="wrap">
+    <h2>About BornPlay</h2>
+    <p>BornPlay is an independent web gaming portal. Pick a game and play it right in your browser, on your phone or computer, with nothing to install.</p>
+    <p>&copy; <span id="year">2026</span> BornPlay. All rights reserved. Games belong to their respective owners.</p>
+  </div>
+</footer>
+
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="gameTitle" hidden>
+  <div id="player">
+    <div class="bar">
+      <h2 id="gameTitle"></h2>
+      <button type="button" id="fullBtn">Full Screen</button>
+      <button type="button" id="closeBtn">Close</button>
+    </div>
+    <div id="frameBox"></div>
+    <p id="desc"></p>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   YOUR GAMES: add or edit entries here. Nothing else needs to change.
+
+   Copy this block, paste it inside the [ ] and edit it:
+   {
+     title: "My Game",
+     category: "Action",          // Action, Puzzle, Racing or Arcade
+     thumbnail: "images/my-game.jpg",            // 4:3 image, e.g. 400x300
+     embedUrl: "https://example.com/my-game/",   // the game's embed link
+     description: "One short line about the game."
+   },
+   ===================================================================== */
+const GAMES = [
+  {
+    title: "Neon Strike",
+    category: "Action",
+    thumbnail: placeholderImage("⚔️", "#ff3d9a"),
+    embedUrl: placeholderGame("Neon Strike"),
+    description: "Sample action game. Replace with your own."
+  },
+  {
+    title: "Block Logic",
+    category: "Puzzle",
+    thumbnail: placeholderImage("🧩", "#7c5cff"),
+    embedUrl: placeholderGame("Block Logic"),
+    description: "Sample puzzle game. Replace with your own."
+  },
+  {
+    title: "Turbo Drift",
+    category: "Racing",
+    thumbnail: placeholderImage("🏎️", "#ffd23f"),
+    embedUrl: placeholderGame("Turbo Drift"),
+    description: "Sample racing game. Replace with your own."
+  },
+  {
+    title: "Star Hopper",
+    category: "Arcade",
+    thumbnail: placeholderImage("🚀", "#2ee6d6"),
+    embedUrl: placeholderGame("Star Hopper"),
+    description: "Sample arcade game. Replace with your own."
+  }
+];
+
+/* Demo helpers: used only by the 4 samples above */
+function placeholderImage(icon, color) {
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300">' +
+    '<rect width="400" height="300" fill="' + color + '"/>' +
+    '<circle cx="200" cy="150" r="95" fill="#120f24"/>' +
+    '<text x="200" y="180" font-size="90" text-anchor="middle">' + icon + '</text></svg>';
+  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+}
+function placeholderGame(name) {
+  const page = '<meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<body style="margin:0;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#000;color:#fff;font-family:sans-serif;text-align:center">' +
+    '<h2>' + name + '</h2><p>Demo: tap to score</p>' +
+    '<button style="font-size:2rem;padding:20px 40px;border:0;border-radius:16px;background:#2ee6d6" ' +
+    'onclick="this.textContent=Number(this.textContent)+1">0</button>';
+  return "data:text/html;charset=utf-8," + encodeURIComponent(page);
+}
+
+/* ---------- Portal code (no need to edit) ---------- */
+const CATEGORIES = ["All", "Action", "Puzzle", "Racing", "Arcade"];
+const $ = id => document.getElementById(id);
+let activeCategory = "All";
+let lastFocused = null;
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text) node.textContent = text;
+  return node;
+}
+
+/* Build each card once; search and filters only show or hide them */
+const cards = GAMES.map(game => {
+  const card = el("button", "card");
+  card.type = "button";
+  const img = el("img");
+  img.src = game.thumbnail;
+  img.alt = "";
+  img.width = 400;
+  img.height = 300;
+  img.loading = "lazy";
+  const info = el("span", "info");
+  info.append(el("span", "title", game.title), el("span", "tag", game.category), el("span", "play", "Play Now"));
+  card.append(img, info);
+  card.addEventListener("click", () => openGame(game));
+  $("grid").appendChild(card);
+  return { game: game, node: card };
+});
+
+function filterGames() {
+  const query = $("search").value.trim().toLowerCase();
+  let shown = 0;
+  cards.forEach(c => {
+    const match = (activeCategory === "All" || c.game.category === activeCategory) &&
+      c.game.title.toLowerCase().includes(query);
+    c.node.hidden = !match;
+    if (match) shown++;
+  });
+  $("heading").textContent = activeCategory === "All" ? "All games" : activeCategory + " games";
+  $("empty").hidden = shown > 0;
+}
+
+CATEGORIES.forEach(name => {
+  const btn = el("button", "", name);
+  btn.type = "button";
+  btn.setAttribute("aria-pressed", name === activeCategory);
+  btn.addEventListener("click", () => {
+    activeCategory = name;
+    Array.from($("filters").children).forEach(b => b.setAttribute("aria-pressed", b === btn));
+    filterGames();
+  });
+  $("filters").appendChild(btn);
+});
+$("search").addEventListener("input", filterGames);
+
+function setPageLocked(locked) {
+  document.body.style.overflow = locked ? "hidden" : "";
+  ["header", "main", "footer"].forEach(s => document.querySelector(s).inert = locked);
+}
+
+function openGame(game) {
+  lastFocused = document.activeElement;
+  const frame = el("iframe");
+  frame.title = game.title;
+  frame.allow = "autoplay; fullscreen; gamepad";
+  frame.allowFullscreen = true;
+  frame.src = game.embedUrl;
+  $("frameBox").replaceChildren(frame);
+  $("gameTitle").textContent = game.title;
+  $("desc").textContent = game.description;
+  $("modal").hidden = false;
+  setPageLocked(true);
+  $("closeBtn").focus();
+}
+
+function exitFullscreen() {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else if (document.webkitFullscreenElement) document.webkitExitFullscreen();
+}
+
+function closeGame() {
+  exitFullscreen();
+  $("player").classList.remove("max");
+  $("fullBtn").textContent = "Full Screen";
+  $("frameBox").replaceChildren(); /* stops the game and frees memory */
+  $("modal").hidden = true;
+  setPageLocked(false);
+  if (lastFocused) lastFocused.focus();
+}
+
+function toggleFullscreen() {
+  const player = $("player");
+  const isFull = document.fullscreenElement || document.webkitFullscreenElement;
+  const request = player.requestFullscreen || player.webkitRequestFullscreen;
+  if (isFull) exitFullscreen();
+  else if (request) request.call(player);
+  else {
+    /* iPhone Safari: fill the window instead */
+    const on = player.classList.toggle("max");
+    $("fullBtn").textContent = on ? "Exit Full Screen" : "Full Screen";
+  }
+}
+
+["fullscreenchange", "webkitfullscreenchange"].forEach(type => {
+  document.addEventListener(type, () => {
+    const on = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+    $("player").classList.toggle("max", on);
+    $("fullBtn").textContent = on ? "Exit Full Screen" : "Full Screen";
+  });
+});
+
+$("closeBtn").addEventListener("click", closeGame);
+$("fullBtn").addEventListener("click", toggleFullscreen);
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && !$("modal").hidden) closeGame();
+});
+$("year").textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
